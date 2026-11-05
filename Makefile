@@ -57,7 +57,7 @@ install-system:
 install-user: build
 	@echo "Installing GNOME extension to $(LOCAL_EXT_DIR)..."
 	mkdir -p $(LOCAL_EXT_DIR)
-	cp -r metadata.json extension.js prefs.js stylesheet.css schemas $(LOCAL_EXT_DIR)/
+	cp -r metadata.json extension.js prefs.js stylesheet.css schemas lib shell $(LOCAL_EXT_DIR)/
 	@if [ -n "$(SUDO_USER)" ]; then \
 		chown -R $(TARGET_USER):$(TARGET_USER) $(LOCAL_EXT_DIR); \
 	fi
@@ -89,6 +89,8 @@ pack:
 		--schema=schemas/org.gnome.shell.extensions.wifi-hotspot-router.gschema.xml \
 		--extra-source=prefs.js \
 		--extra-source=stylesheet.css \
+		--extra-source=lib \
+		--extra-source=shell \
 		.
 	@echo "Package created: $(UUID).shell-extension.zip"
 

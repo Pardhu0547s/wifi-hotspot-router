@@ -1,3 +1,4 @@
+import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
@@ -92,7 +93,11 @@ class HotspotToggle extends QuickSettings.QuickMenuToggle {
             x_expand: true,
             y_expand: true,
         });
-        const content = new St.BoxLayout({vertical: true, x_expand: true, y_expand: true});
+        const content = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            x_expand: true,
+            y_expand: true,
+        });
 
         this._qr = new QrCodeSection(content, this._runner, () => this._reloadConfig());
         this._clients = new ClientsSection(content, {

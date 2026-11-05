@@ -134,7 +134,7 @@ rm -rf "$TARGET_DIR"
 
 if [ "$1" = "--link" ] || [ "$1" = "--dev" ]; then
     ln -s "$SOURCE_DIR" "$TARGET_DIR"
-    [ -n "$SUDO_USER" ] && chown -h "$USER_NAME:$USER_NAME" "$TARGET_DIR" 2>/dev/null || true
+    [ "$USER_NAME" != "root" ] && chown -h "$USER_NAME:$USER_NAME" "$TARGET_DIR" 2>/dev/null || true
     echo "Extension symlinked to $TARGET_DIR (development mode)."
 else
     mkdir -p "$TARGET_DIR"
@@ -145,7 +145,7 @@ else
     cp -r "$SOURCE_DIR/schemas" "$TARGET_DIR/"
     cp -r "$SOURCE_DIR/lib" "$TARGET_DIR/"
     cp -r "$SOURCE_DIR/shell" "$TARGET_DIR/"
-    [ -n "$SUDO_USER" ] && chown -R "$USER_NAME:$USER_NAME" "$TARGET_DIR" 2>/dev/null || true
+    [ "$USER_NAME" != "root" ] && chown -R "$USER_NAME:$USER_NAME" "$TARGET_DIR" 2>/dev/null || true
     echo "Extension installed to $TARGET_DIR."
 fi
 
@@ -159,7 +159,7 @@ PASSWORD="hotspotpassword"
 BAND="bg"
 EOF_CONF
     chmod 600 "$CONFIG_DEST"
-    [ -n "$SUDO_USER" ] && chown "$USER_NAME:$USER_NAME" "$CONFIG_DEST" 2>/dev/null || true
+    [ "$USER_NAME" != "root" ] && chown "$USER_NAME:$USER_NAME" "$CONFIG_DEST" 2>/dev/null || true
 fi
 
 echo "Installation complete."

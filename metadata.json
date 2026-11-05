@@ -2,7 +2,7 @@
   "uuid": "wifi-hotspot-router@pardhu0547s.github.com",
   "name": "Wi-Fi Hotspot Router",
   "description": "Quick settings toggle to share your connection as a Wi-Fi hotspot without dropping your current Wi-Fi connection.\n\nShows a QR code and lets you block or unblock connected devices.\n\nRequires the companion wifi-hotspot systemd service and helper script described in the repository.",
-  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
   "url": "https://github.com/Pardhu0547s/wifi-hotspot-router",
   "settings-schema": "org.gnome.shell.extensions.wifi-hotspot-router",
   "version": 3,

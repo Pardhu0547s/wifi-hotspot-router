@@ -1,4 +1,5 @@
 import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
 import NM from 'gi://NM';
 
 import {isCancelled, removeSource} from '../lib/utils.js';
@@ -34,8 +35,10 @@ export class WifiHandoverMonitor {
     destroy() {
         this.abort();
         this._unwatchDevices();
-        for (const id of this._clientSignalIds)
-            this._client.disconnect(id);
+        if (this._client) {
+            for (const id of this._clientSignalIds)
+                GObject.signal_handler_disconnect(this._client, id);
+        }
         this._clientSignalIds = [];
         this._client = null;
     }
@@ -74,7 +77,7 @@ export class WifiHandoverMonitor {
 
     _unwatchDevices() {
         for (const {device, id} of this._deviceSignals)
-            device.disconnect(id);
+            GObject.signal_handler_disconnect(device, id);
         this._deviceSignals = [];
     }
 
