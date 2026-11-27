@@ -15,5 +15,10 @@
       <summary>Ethernet / Standalone Hotspot Band</summary>
       <description>Frequency band when sharing a wired connection (2.4 GHz or 5 GHz)</description>
     </key>
+    <key name="show-topbar-icon" type="b">
+      <default>true</default>
+      <summary>Show Top Bar Hotspot Indicator</summary>
+      <description>Show the system hotspot symbol on the top bar when the hotspot is active</description>
+    </key>
   </schema>
 </schemalist>
