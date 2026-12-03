@@ -93,20 +93,17 @@ export default class HotspotRouterPreferences extends ExtensionPreferences {
             window.add_toast(new Adw.Toast({title: 'Settings saved and applied successfully'}));
         });
 
-        const displayGroup = new Adw.PreferencesGroup({title: 'Panel & Display'});
+        const displayGroup = new Adw.PreferencesGroup({title: 'Panel &amp; Display'});
         page.add(displayGroup);
 
         const topBarRow = new Adw.SwitchRow({
             title: 'Show Top Bar Indicator',
             subtitle: 'Display system hotspot icon in the top panel when active',
-            active: settings.get_boolean('show-topbar-icon'),
         });
-        topBarRow.connect('notify::active', () => {
-            settings.set_boolean('show-topbar-icon', topBarRow.active);
-        });
+        settings.bind('show-topbar-icon', topBarRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         displayGroup.add(topBarRow);
 
-        const aboutGroup = new Adw.PreferencesGroup({title: 'About & Support'});
+        const aboutGroup = new Adw.PreferencesGroup({title: 'About &amp; Support'});
         page.add(aboutGroup);
 
         const repositoryRow = new Adw.ActionRow({title: 'GitHub Repository'});

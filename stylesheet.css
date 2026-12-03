@@ -4,6 +4,10 @@
     margin: 0;
 }
 
+.hotspot-topbar-menu {
+    min-width: 260px;
+}
+
 .hotspot-qr-container {
     padding: 12px 0;
 }

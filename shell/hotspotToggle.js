@@ -22,7 +22,7 @@ const STATUS_INACTIVE = 'Inactive • Manage connected clients';
 
 export const HotspotToggle = GObject.registerClass(
 class HotspotToggle extends QuickSettings.QuickMenuToggle {
-    constructor(extension, indicator = null) {
+    constructor(extension) {
         super({
             title: 'Hotspot',
             iconName: ICON_NAME,
@@ -30,8 +30,8 @@ class HotspotToggle extends QuickSettings.QuickMenuToggle {
         });
 
         this._extension = extension;
-        this._indicator = indicator;
         this._transitioning = false;
+        this._syncingSwitch = false;
         this._runner = new CommandRunner();
         this._service = new HotspotService(this._runner);
         this._config = {ssid: 'hotspot', password: '', band: 'bg'};
@@ -40,7 +40,7 @@ class HotspotToggle extends QuickSettings.QuickMenuToggle {
         this._settingsChangedId = this._settings.connect('changed', () => this._onSettingsChanged());
 
         this._buildMenu();
-        this._reloadConfig();
+        this.reloadConfig();
         this._updateLabels();
 
         this.connect('clicked', () => this._handleToggle(this.checked));
@@ -64,6 +64,20 @@ class HotspotToggle extends QuickSettings.QuickMenuToggle {
         });
     }
 
+    get runner() {
+        return this._runner;
+    }
+
+    get config() {
+        return this._config;
+    }
+
+    setActive(activate) {
+        if (this.checked !== activate)
+            this.checked = activate;
+        this._handleToggle(activate);
+    }
+
     destroy() {
         this._pollId = removeSource(this._pollId);
         this._clients.destroy();
@@ -80,7 +94,7 @@ class HotspotToggle extends QuickSettings.QuickMenuToggle {
             this._topBarSwitch.destroy();
             this._topBarSwitch = null;
         }
-        this._indicator = null;
+        this._activeSeparator = null;
         super.destroy();
     }
 
@@ -105,24 +119,28 @@ class HotspotToggle extends QuickSettings.QuickMenuToggle {
             y_expand: true,
         });
 
-        this._qr = new QrCodeSection(content, this._runner, () => this._reloadConfig());
-
-        this._topBarSwitch = new PopupMenu.PopupSwitchMenuItem(
-            'Show in Top Bar',
-            this._settings?.get_boolean('show-topbar-icon') ?? true
-        );
-        this._topBarSwitch.connect('toggled', (_item, state) => {
-            this._settings?.set_boolean('show-topbar-icon', state);
-        });
-        content.add_child(this._topBarSwitch);
-
+        this._qr = new QrCodeSection(content, this._runner, () => this.reloadConfig());
         this._clients = new ClientsSection(content, {
             runner: this._runner,
             menu: this.menu,
             isActive: () => this.checked,
         });
 
-        content.add_child(new PopupMenu.PopupSeparatorMenuItem());
+        this._activeSeparator = new PopupMenu.PopupSeparatorMenuItem();
+        this._activeSeparator.hide();
+        content.add_child(this._activeSeparator);
+
+        this._topBarSwitch = new PopupMenu.PopupSwitchMenuItem(
+            'Show in Top Bar',
+            this._settings?.get_boolean('show-topbar-icon') ?? true
+        );
+        this._topBarSwitch.connect('toggled', (_item, state) => {
+            if (this._syncingSwitch)
+                return;
+            this._settings?.set_boolean('show-topbar-icon', state);
+        });
+        content.add_child(this._topBarSwitch);
+
         const settingsItem = new PopupMenu.PopupMenuItem('Extension Settings');
         settingsItem.connect('activate', () => {
             this.menu.close();
@@ -135,31 +153,37 @@ class HotspotToggle extends QuickSettings.QuickMenuToggle {
         this.menu.addMenuItem(scrollItem);
     }
 
-    _reloadConfig() {
+    reloadConfig() {
         this._config = loadOrCreateConfig();
         return this._config;
     }
 
     async _onMenuOpened() {
-        this._reloadConfig();
+        this.reloadConfig();
         await this._updateLabels();
         this._syncSections(true);
     }
 
     async _onSettingsChanged() {
-        this._reloadConfig();
+        this.reloadConfig();
         await this._updateLabels();
-        if (this._topBarSwitch)
-            this._topBarSwitch.setToggleState(this._settings.get_boolean('show-topbar-icon'));
+        if (this._topBarSwitch) {
+            const show = this._settings.get_boolean('show-topbar-icon');
+            if (this._topBarSwitch.state !== show) {
+                this._syncingSwitch = true;
+                this._topBarSwitch.setToggleState(show);
+                this._syncingSwitch = false;
+            }
+        }
         if (this.menu.isOpen && this.checked && this._qr.isShown)
             this._qr.refresh(true);
     }
 
     _syncSections(forceQrRefresh = false) {
         this._qr.sync(this.checked, forceQrRefresh);
-        if (this._topBarSwitch)
-            this._topBarSwitch.visible = this.checked;
         this._clients.sync(this.checked);
+        if (this._activeSeparator)
+            this._activeSeparator.visible = this.checked;
     }
 
     async _readBandLabel() {
@@ -203,7 +227,6 @@ class HotspotToggle extends QuickSettings.QuickMenuToggle {
             this.checked = active;
             if (!this._transitioning)
                 await this._updateLabels();
-            this._indicator?.syncIndicator();
         }
         return true;
     }
